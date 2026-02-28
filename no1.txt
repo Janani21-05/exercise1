@@ -1,0 +1,64 @@
+Q12. Cohen–Sutherland Algorithm
+
+#include <GL/glut.h>
+#include <stdio.h>
+
+float xmin=100, ymin=100, xmax=400, ymax=400;
+float x1=50,y1=60,x2=450,y2=450;
+
+int code(float x,float y){
+    int c=0;
+    if(y>ymax) c|=8;
+    if(y<ymin) c|=4;
+    if(x>xmax) c|=2;
+    if(x<xmin) c|=1;
+    return c;
+}
+
+void display(){
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    glColor3f(0,0,0);
+    glBegin(GL_LINE_LOOP);
+        glVertex2f(xmin,ymin);
+        glVertex2f(xmax,ymin);
+        glVertex2f(xmax,ymax);
+        glVertex2f(xmin,ymax);
+    glEnd();
+
+    float xA=x1,yA=y1,xB=x2,yB=y2;
+
+    int c1=code(xA,yA), c2=code(xB,yB);
+
+    while(c1 | c2){
+        if(c1 & c2) break;
+
+        float x,y;
+        int out = c1?c1:c2;
+
+        if(out & 8){ x=xA+(xB-xA)*(ymax-yA)/(yB-yA); y=ymax; }
+        else if(out & 4){ x=xA+(xB-xA)*(ymin-yA)/(yB-yA); y=ymin; }
+        else if(out & 2){ y=yA+(yB-yA)*(xmax-xA)/(xB-xA); x=xmax; }
+        else { y=yA+(yB-yA)*(xmin-xA)/(xB-xA); x=xmin; }
+
+        if(out==c1){ xA=x; yA=y; c1=code(xA,yA); }
+        else { xB=x; yB=y; c2=code(xB,yB); }
+    }
+
+    glColor3f(1,0,0);
+    glBegin(GL_LINES);
+        glVertex2f(xA,yA);
+        glVertex2f(xB,yB);
+    glEnd();
+
+    glFlush();
+}
+
+void init(){ gluOrtho2D(0,500,0,500); }
+
+int main(int a,char** b){
+    glutInit(&a,b); glutInitDisplayMode(GLUT_SINGLE|GLUT_RGB);
+    glutCreateWindow("Cohen Sutherland");
+    glutInitWindowSize(500,500);
+    init(); glutDisplayFunc(display); glutMainLoop();
+}
